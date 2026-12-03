@@ -7,8 +7,8 @@ namespace WebGoatCore.Models;
 // Invariant: et BlogResponseContents-objekt kan kun eksistere med gyldigt indhold.
 public class BlogResponseContents
 {
-    public const int MaxLength = 500;
-
+    private const int MaxLength = 500;
+    
     // Tilladelsesliste (allowlist) over tegn et svar må indeholde:
     //   \p{L}  bogstaver i alle sprog (inkl. æøå)
     //   \p{N}  tal
@@ -16,7 +16,7 @@ public class BlogResponseContents
     //   .,!?'"():;-  almindelig tegnsætning
     // Alt andet (fx < og >, som bruges i HTML/XSS) afvises.
     // Timeout beskytter mod ReDoS (regex der bruger urimeligt lang tid).
-    private static readonly Regex AllowedCharacters = new Regex(
+    private readonly Regex AllowedCharacters = new Regex(
         @"^[\p{L}\p{N}\s.,!?'""():;\-]+$",
         RegexOptions.Compiled,
         TimeSpan.FromMilliseconds(100));
@@ -39,7 +39,7 @@ public class BlogResponseContents
 
     // Kaster ArgumentException hvis indholdet bryder invarianten.
     // Rækkefølgen er vigtig: null skal tjekkes først, ellers crasher .Length.
-    private static void IsContentsValid(string contents)
+    private void IsContentsValid(string contents)
     {
         if (string.IsNullOrWhiteSpace(contents))
         {
